@@ -1,0 +1,25 @@
+{
+    "body": "{\"name\": \"Jordan Lee\", \"email\": \"jordan@example.com\", \"service_type\": \"web-design\", \"message\": \"I need a quote for a small business website.\", \"phone\": \"+1 555 010 2030\"}",
+    "headers": {
+        "content-type": "application/json"
+    },
+    "isBase64Encoded": false,
+    "rawPath": "/quotes",
+    "rawQueryString": "",
+    "requestContext": {
+        "accountId": "123456789012",
+        "apiId": "example-api",
+        "http": {
+            "method": "POST",
+            "path": "/quotes",
+            "protocol": "HTTP/1.1",
+            "sourceIp": "192.0.2.1",
+            "userAgent": "curl/8.0"
+        },
+        "requestId": "example-request-id",
+        "routeKey": "POST /quotes",
+        "stage": "$default"
+    },
+    "routeKey": "POST /quotes",
+    "version": "2.0"
+}
