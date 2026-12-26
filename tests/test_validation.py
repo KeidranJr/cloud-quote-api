@@ -71,6 +71,28 @@ class ValidateQuotePayloadTests(unittest.TestCase):
         _, errors = validate_quote_payload({**VALID, "phone": "call me!"})
         self.assertIn("phone", errors)
 
+    def test_boundary_lengths_are_accepted(self):
+        # Exactly at the limits should pass: name 2 and 100 chars,
+        # message 10 and 2000 chars.
+        for name in ("Jo", "x" * 100):
+            cleaned, errors = validate_quote_payload({**VALID, "name": name})
+            self.assertEqual(errors, {})
+            self.assertEqual(cleaned["name"], name)
+
+        for message in ("x" * 10, "x" * 2000):
+            cleaned, errors = validate_quote_payload(
+                {**VALID, "message": message}
+            )
+            self.assertEqual(errors, {})
+            self.assertEqual(cleaned["message"], message)
+
+    def test_whitespace_only_fields_are_rejected(self):
+        _, errors = validate_quote_payload(
+            {**VALID, "name": "   ", "message": "          "}
+        )
+        self.assertIn("name", errors)
+        self.assertIn("message", errors)
+
 
 if __name__ == "__main__":
     unittest.main()
