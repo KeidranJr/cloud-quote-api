@@ -93,6 +93,7 @@ All errors use one shape and carry the `request_id` (also returned in the
 | `400`  | `invalid_json`       | Body is empty or not valid JSON                 |
 | `404`  | `not_found`          | Unknown route or unknown quote ID               |
 | `405`  | `method_not_allowed` | Wrong method on a known route (`Allow` header)  |
+| `413`  | `payload_too_large`  | Body over 16 KB, rejected before JSON parsing   |
 | `422`  | `validation_error`   | Fields failed validation (`details` per field)  |
 | `500`  | `internal_error`     | Unexpected failure; details logged, not leaked  |
 

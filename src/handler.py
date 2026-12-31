@@ -32,6 +32,12 @@ logger.setLevel(os.environ.get("LOG_LEVEL", "INFO"))
 
 _QUOTE_PATH_RE = re.compile(r"^/quotes/([^/]+)$")
 
+# A valid quote is small: the longest fields are a 2000-character message,
+# a 254-character email, and a 100-character name. Cap the raw body well
+# above that total so oversized payloads are rejected before JSON parsing
+# spends Lambda time and memory on input that can never validate.
+MAX_BODY_BYTES = 16 * 1024
+
 # Cached across warm Lambda invocations; built lazily on first use.
 _REPOSITORY: QuoteRepository | None = None
 
@@ -120,6 +126,13 @@ def _create_quote(
     if raw_body is None or not raw_body.strip():
         return _error(
             400, "invalid_json", "Request body must be valid JSON.", request_id
+        )
+    if len(raw_body.encode("utf-8")) > MAX_BODY_BYTES:
+        return _error(
+            413,
+            "payload_too_large",
+            f"Request body must be at most {MAX_BODY_BYTES} bytes.",
+            request_id,
         )
     try:
         payload = json.loads(raw_body)

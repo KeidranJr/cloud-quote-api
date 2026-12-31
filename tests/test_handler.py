@@ -2,7 +2,7 @@ import base64
 import json
 import unittest
 
-from src.handler import lambda_handler
+from src.handler import MAX_BODY_BYTES, lambda_handler
 from src.repository import InMemoryQuoteRepository
 
 VALID_BODY = {
@@ -89,6 +89,17 @@ class HandlerTests(unittest.TestCase):
     def test_empty_body_returns_400(self):
         response = lambda_handler(make_event(body=None), repository=self.repo)
         self.assertEqual(response["statusCode"], 400)
+
+    def test_oversized_body_returns_413_and_stores_nothing(self):
+        # Padding past the cap, even though the JSON itself is well formed.
+        oversized = json.dumps({**VALID_BODY, "message": "x" * MAX_BODY_BYTES})
+        response = lambda_handler(
+            make_event(body=None) | {"body": oversized},
+            repository=self.repo,
+        )
+        self.assertEqual(response["statusCode"], 413)
+        self.assertEqual(parse(response)["error"]["code"], "payload_too_large")
+        self.assertEqual(self.repo._quotes, {})
 
     def test_validation_failure_returns_422_with_details(self):
         response = lambda_handler(
